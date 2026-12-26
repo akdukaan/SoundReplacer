@@ -28,11 +28,22 @@ public class SoundReplacer extends JavaPlugin {
             @Override
             public void onPacketSending(PacketEvent event) {
                 PacketContainer packet = event.getPacket();
-                List<Sound> soundEffects = packet.getSoundEffects().getValues();
+                List<Sound> soundEffects;
+                try {
+                    soundEffects = packet.getSoundEffects().getValues();
+                } catch (IllegalStateException ex) {
+                    return; // Custom (resource pack) sound with no Bukkit equivalent
+                }
                 for (int i = 0; i < soundEffects.size(); i++) {
                     Sound sound = soundEffects.get(i);
-                    sound = Config.SOUNDS.get(sound);
-                    packet.getSoundEffects().write(i, sound);
+                    Sound replacement = Config.SOUNDS.get(sound);
+                    if (replacement == null || replacement == sound) {
+                        continue;
+                    }
+                    // The same packet object is sent to every nearby player, so change a copy
+                    packet = packet.shallowClone();
+                    packet.getSoundEffects().write(i, replacement);
+                    event.setPacket(packet);
                 }
             }
         });
