@@ -24,7 +24,21 @@ public class Config {
         SOUNDS_RAW = getSoundHashMap("sounds", SOUNDS_RAW);
         SOUNDS.clear();
         for (String key : SOUNDS_RAW.keySet()) {
-            SOUNDS.put(Sound.valueOf(key), Sound.valueOf((String) SOUNDS_RAW.get(key)));
+            Sound from = parseSound(key);
+            Sound to = parseSound(String.valueOf(SOUNDS_RAW.get(key)));
+            if (from != null && to != null) {
+                SOUNDS.put(from, to);
+            }
+        }
+    }
+
+    // Sounds get renamed or removed between Minecraft versions, so one bad entry must not stop the plugin
+    private static Sound parseSound(String name) {
+        try {
+            return Sound.valueOf(name);
+        } catch (IllegalArgumentException ex) {
+            Bukkit.getLogger().warning("[SoundReplacer] Ignoring unknown sound in config.yml: " + name);
+            return null;
         }
     }
 
@@ -34,30 +48,12 @@ public class Config {
         Map<String, Object> objectMap;
         if (section == null) {
             config.createSection(path, def);
-            sort(config);
+            sortConfigurationSection(config);
             return def;
         } else {
             objectMap = section.getValues(true);
             return new HashMap<>(objectMap);
 
-        }
-    }
-
-    private static void sort(YamlConfiguration config) {
-        sortConfigurationSection(config);
-
-        try {
-            File configFile = new File(config.getCurrentPath());
-            File configDir = configFile.getParentFile();
-            if (!configDir.exists()) {
-                configDir.mkdirs();
-            }
-            if (!configFile.exists()) {
-                configFile.createNewFile();
-            }
-            config.save(configFile);
-        } catch (IOException e) {
-            e.printStackTrace();
         }
     }
 
@@ -80,7 +76,8 @@ public class Config {
         HashMap<String, Object> map = new HashMap<>();
         Sound[] soundList = Sound.values();
         for (Sound sound : soundList) {
-            String soundString = sound.toString();
+            // Newer versions use dots in the name, which YAML config paths would split into sections
+            String soundString = sound.name().replace('.', '_');
             map.put(soundString, soundString);
         }
         return map;
