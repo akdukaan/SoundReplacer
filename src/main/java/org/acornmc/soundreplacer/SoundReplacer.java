@@ -7,6 +7,7 @@ import com.comphenix.protocol.events.ListenerPriority;
 import com.comphenix.protocol.events.PacketAdapter;
 import com.comphenix.protocol.events.PacketContainer;
 import com.comphenix.protocol.events.PacketEvent;
+import org.bstats.bukkit.Metrics;
 import org.bukkit.Sound;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -48,5 +49,7 @@ public class SoundReplacer extends JavaPlugin {
                 }
             }
         });
+
+        new Metrics(this, 36389);
     }
 }
