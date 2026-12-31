@@ -18,6 +18,7 @@ public class SoundReplacer extends JavaPlugin {
     @Override
     public void onEnable() {
         Config.reload(this);
+        UpdateChecker.run(this, "soundreplacer");
         protocolManager = ProtocolLibrary.getProtocolManager();
         protocolManager.addPacketListener(new PacketAdapter(
                 this,
